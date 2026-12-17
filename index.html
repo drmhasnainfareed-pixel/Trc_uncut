@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5b21b6">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ChannelPad">
+<title>ChannelPad</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f4f3f8;--card:#fff;--ink:#1c1a29;--muted:#636075;--line:#e3e1ec;--pri:#6d28d9;--pri2:#5b21b6;--soft:#efe9fb;--good:#15803d;--goodbg:#dcfce7;--amber:#b45309;--amberbg:#fef3c7;--bad:#b91c1c;--badbg:#fee2e2;--blue:#1d4ed8;--bluebg:#dbeafe;--gray:#4b5563;--graybg:#eceef1;--r:14px}
+@media (prefers-color-scheme:dark){:root{--bg:#121118;--card:#1c1a26;--ink:#ecebf3;--muted:#a19eb3;--line:#2d2a3b;--pri:#a78bfa;--pri2:#c4b5fd;--soft:#2a2240;--good:#4ade80;--goodbg:#12301d;--amber:#fbbf24;--amberbg:#3a2c0b;--bad:#f87171;--badbg:#3b1616;--blue:#93c5fd;--bluebg:#172a4a;--gray:#c3c7cf;--graybg:#2a2c33}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+header{position:sticky;top:0;z-index:5;background:var(--pri2);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;display:flex;align-items:center;gap:10px}
+@media (prefers-color-scheme:dark){header{background:#2e1a5c}}
+header h1{font-size:18px;margin:0;font-weight:650;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#back{border:0;background:rgba(255,255,255,.15);color:#fff;font-size:20px;width:36px;height:36px;border-radius:10px;cursor:pointer}
+main{padding:14px 14px calc(90px + env(safe-area-inset-bottom));max-width:820px;margin:0 auto}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--muted);padding:8px 2px 9px;font:inherit;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button .i{font-size:20px;line-height:1}
+nav button.on{color:var(--pri);font-weight:650}
+h2{font-size:20px;margin:6px 0 10px}h3{font-size:16px;margin:18px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:13px 14px;margin:0 0 10px}
+.tap{cursor:pointer}.tap:active{background:var(--soft)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sb{justify-content:space-between}.grow{flex:1;min-width:0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.muted{color:var(--muted)}.small{font-size:13px}
+.badge{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--pri2);font-weight:600;white-space:nowrap}
+.s-idea{background:var(--graybg);color:var(--gray)}.s-planned{background:var(--amberbg);color:var(--amber)}.s-recorded,.s-editing{background:var(--bluebg);color:var(--blue)}.s-scheduled{background:var(--soft);color:var(--pri2)}.s-published,.b-good{background:var(--goodbg);color:var(--good)}.b-bad{background:var(--badbg);color:var(--bad)}.b-amber{background:var(--amberbg);color:var(--amber)}
+.btn{border:0;background:var(--pri);color:#fff;padding:10px 14px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block}
+@media (prefers-color-scheme:dark){.btn{color:#1a0f33}}
+.btn.sec{background:var(--soft);color:var(--pri2)}.btn.danger{background:var(--badbg);color:var(--bad)}.btn.sm{padding:6px 10px;font-size:13px}.btn.full{width:100%;margin-top:4px}
+.link{border:0;background:none;color:var(--pri);font:inherit;padding:0;cursor:pointer;font-weight:600;text-decoration:none}
+label{display:block;font-size:13px;color:var(--muted);margin:0 0 10px;font-weight:550}
+input,select,textarea{display:block;width:100%;margin-top:4px;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+input[type=checkbox]{display:inline-block;width:20px;height:20px;margin:0;flex:none;accent-color:var(--pri)}
+fieldset{border:1px solid var(--line);border-radius:10px;margin:0 0 10px;padding:8px 10px}legend{font-size:13px;color:var(--muted);font-weight:550;padding:0 4px}
+.chk{display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-weight:400;font-size:14.5px;margin:0;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer}.chk:last-child{border-bottom:0}
+.chk.done span{color:var(--muted);text-decoration:line-through}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;margin:8px 0}
+.tile{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 10px}.tile b{display:block;font-size:19px;line-height:1.2}.tile span{font-size:11.5px;color:var(--muted)}
+.tile.tap:active{background:var(--soft)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:8px 0}.kv span{color:var(--muted)}.kv b{font-weight:600;text-align:right}
+.stats{display:flex;gap:14px;margin-top:6px;color:var(--muted);flex-wrap:wrap}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin:4px 0 2px}.bar i{display:block;height:100%;background:var(--pri);border-radius:99px}
+.bar.g i{background:var(--good)}
+.seg{display:flex;gap:6px;overflow-x:auto;margin:0 0 12px;padding-bottom:2px}
+.seg button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;font:inherit;font-size:13.5px;white-space:nowrap;cursor:pointer}
+.seg button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+@media (prefers-color-scheme:dark){.seg button.on{color:#1a0f33}}
+.hb{display:grid;grid-template-columns:minmax(0,1.3fr) 2fr auto;gap:8px;align-items:center;font-size:13px;margin:6px 0}.hb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb div{height:10px;background:var(--line);border-radius:99px;overflow:hidden}.hb i{display:block;height:100%;background:var(--pri)}
+.chart{width:100%;height:auto;display:block}.chart .cv{font-size:9px;fill:var(--muted)}.chart .cl{font-size:9px;fill:var(--muted)}
+.nudge{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}.nudge:last-child{border-bottom:0}.nudge .e{font-size:18px;line-height:1.2}
+.tip{background:var(--soft);border-radius:10px;padding:9px 11px;font-size:13.5px;margin:8px 0}
+.day{font-size:12.5px;font-weight:700;color:var(--muted);margin:12px 0 4px;text-transform:uppercase;letter-spacing:.03em}
+.empty{text-align:center;padding:30px 10px;color:var(--muted)}.empty .big{font-size:40px}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheetIn{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheetHead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;position:sticky;top:-14px;background:var(--card);padding:4px 0}
+.sheetHead .x{border:0;background:var(--soft);color:var(--pri2);width:34px;height:34px;border-radius:10px;font-size:16px;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#222;color:#fff;padding:10px 16px;border-radius:10px;z-index:30;font-size:14px;max-width:90vw;text-align:center}
+details{border-bottom:1px solid var(--line);padding:8px 0}details:last-child{border-bottom:0}summary{font-weight:600;cursor:pointer}details p,details li{font-size:14px}
+.check-ok{color:var(--good)}.check-bad{color:var(--amber)}
+</style>
+</head>
+<body>
+<header><button id="back" data-act="back" hidden aria-label="Back">‹</button><h1 id="title">ChannelPad</h1></header>
+<main id="app"></main>
+<nav>
+<button data-act="tab" data-tab="home"><span class="i">🏠</span>Home</button>
+<button data-act="tab" data-tab="content"><span class="i">🎬</span>Content</button>
+<button data-act="tab" data-tab="pod"><span class="i">🎙️</span>Podcasts</button>
+<button data-act="tab" data-tab="growth"><span class="i">📈</span>Growth</button>
+<button data-act="tab" data-tab="settings"><span class="i">⚙️</span>Settings</button>
+</nav>
+<div id="sheet" class="sheet" hidden><div class="sheetIn"><div class="sheetHead"><b id="sheetTitle"></b><button class="x" data-act="closeSheet" aria-label="Close">✕</button></div><div id="sheetBody"></div></div></div>
+<div id="toast" hidden></div>
+<input type="file" id="fileIn" accept=".json,application/json" hidden>
+<script>
+'use strict';
+/* ---------- Helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const localISO=(d=new Date())=>new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const today=()=>localISO();
+const addDays=n=>localISO(new Date(Date.now()+n*864e5));
+const days=(a,b)=>Math.round((new Date(b+'T00:00')-new Date(a+'T00:00'))/864e5);
+const sum=(a,f)=>a.reduce((s,x)=>s+(+f(x)||0),0);
+function fmtN(n){n=+n||0;const a=Math.abs(n);if(a>=1e6)return(n/1e6).toFixed(a>=1e7?0:1).replace(/\.0$/,'')+'M';if(a>=1e3)return(n/1e3).toFixed(a>=1e4?0:1).replace(/\.0$/,'')+'K';return String(Math.round(n*10)/10)}
+const fmtFull=n=>(+n||0).toLocaleString();
+function fmtD(s){if(!s)return '';const d=new Date(s+'T00:00');return d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:d.getFullYear()===new Date().getFullYear()?undefined:'numeric'})}
+const opts=(map,sel)=>Object.entries(map).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${esc(v)}</option>`).join('');
+function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,2800)}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500)}
+function parseVid(s){s=(s||'').trim();if(/^[\w-]{11}$/.test(s))return s;const m=s.match(/(?:v=|youtu\.be\/|shorts\/|live\/|embed\/)([\w-]{11})/);return m?m[1]:''}
+
+/* ---------- Constants ---------- */
+const TYPES={video:'Video',short:'Short',podcast:'Podcast',live:'Live stream'};
+const TI={video:'🎬',short:'⚡',podcast:'🎙️',live:'🔴'};
+const ST=['idea','planned','recorded','editing','scheduled','published'];
+const STL={idea:'Idea',planned:'To record',recorded:'Recorded',editing:'Editing',scheduled:'Scheduled',published:'Published'};
+const INV={toinvite:'To invite',invited:'Invited',confirmed:'Confirmed',done:'Recorded',declined:'Declined'};
+const INVC={toinvite:'s-idea',invited:'b-amber',confirmed:'s-scheduled',done:'b-good',declined:'b-bad'};
+const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const CHECK=[['kw','Main keyword chosen and used early in the title'],['title','Title under 60 characters with a clear promise or curiosity'],['thumb','Thumbnail: face/emotion, max 3–4 big words, readable on a small phone'],['hook','First 30 seconds hook the viewer (no long intro)'],['desc','Description: first 2 lines summarise it, keyword included, links added'],['chap','Chapters / timestamps in the description'],['tags','Tags and 2–3 hashtags added'],['caps','Captions / subtitles checked'],['end','End screen + cards to a related video or playlist'],['pl','Added to a playlist'],['pin','Pinned comment with a question to start discussion'],['shorts','2–3 Shorts clipped from it to promote it'],['comm','Community post + shared on social media / WhatsApp'],['guest','Guest sent the link and asked to share (podcasts)'],['reply','Replied to comments in the first 24 hours']];
+const SF=[['views','Views','number'],['hours','Watch time (hours)','number'],['likes','Likes','number'],['comments','Comments','number'],['subs','Subscribers gained','number'],['impr','Impressions','number'],['ctr','Impressions click-through rate (%)','number'],['avd','Average view duration (m:ss)','text']];
+
+/* ---------- Data ---------- */
+const KEY='channelpad.v1';
+const blank=()=>({v:1,channel:{name:'My channel'},goals:{subs:1000,subsDate:'',hours:4000,perWeek:2},api:{key:'',channel:''},items:[],guests:[],ideas:[],snaps:[],lastBackup:0});
+let db;try{db=Object.assign(blank(),JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){db=blank()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Could not save – storage full? Export a backup.')}}
+const ui={tab:'home',stack:[],skip:0,cf:{type:'all',status:'all',q:'',sort:'new'},pod:'pending'};
+const pub=i=>i.status==='published';
+const item=id=>db.items.find(x=>x.id===id);
+const guest=id=>db.guests.find(x=>x.id===id);
+const gName=id=>(guest(id)||{}).name||'(deleted guest)';
+const snapsSorted=()=>[...db.snaps].sort((a,b)=>a.date.localeCompare(b.date));
+const lastSnap=()=>snapsSorted().pop();
+function curSubs(){const s=lastSnap();return s?+s.subs||0:0}
+function curHours(){const s=[...snapsSorted()].reverse().find(s=>s.hours!==''&&s.hours!=null);if(s)return{v:+s.hours,src:'snap'};return{v:sum(db.items.filter(i=>pub(i)&&i.publishDate&&days(i.publishDate,today())<=365),i=>i.hours),src:'items'}}
+const checkCount=i=>CHECK.filter(([k])=>i.check&&i.check[k]).length;
+const byAsc=f=>(a,b)=>(a[f]||'9999').localeCompare(b[f]||'9999');
+const byDesc=f=>(a,b)=>(b[f]||'').localeCompare(a[f]||'');
+function guestStats(id){const eps=db.items.filter(i=>(i.guests||[]).includes(id));const done=eps.filter(pub);return{eps,done,pending:eps.filter(i=>!pub(i)),views:sum(done,i=>i.views),hours:sum(done,i=>i.hours)}}
+function bestWeekday(){const P=db.items.filter(i=>pub(i)&&i.publishDate&&+i.views>0);if(P.length<6)return null;const g={};P.forEach(i=>{const d=new Date(i.publishDate+'T00:00').getDay();(g[d]=g[d]||[]).push(+i.views)});const r=Object.entries(g).filter(([,v])=>v.length>=2).map(([d,v])=>[d,v.reduce((a,b)=>a+b,0)/v.length]).sort((a,b)=>b[1]-a[1]);return r.length>1?WD[r[0][0]]:null}
+
+/* ---------- Charts ---------- */
+function barChart(data,{h=120,fmt=fmtN}={}){
+  if(!data.length)return '<p class="muted small">No data yet.</p>';
+  const W=320,max=Math.max(...data.map(d=>d.v),1),bw=W/data.length;
+  return `<svg viewBox="0 0 ${W} ${h+28}" class="chart" role="img">${data.map((d,k)=>{const bh=Math.max(d.v?2:0,Math.round(d.v/max*h)),x=k*bw+bw*.15,w=bw*.7;
+  return `<rect x="${x}" y="${h-bh+12}" width="${w}" height="${bh}" rx="3" fill="var(--pri)"><title>${esc(d.l)}: ${fmt(d.v)}</title></rect>${d.v?`<text x="${x+w/2}" y="${h-bh+9}" text-anchor="middle" class="cv">${fmt(d.v)}</text>`:''}<text x="${x+w/2}" y="${h+25}" text-anchor="middle" class="cl">${esc(d.l)}</text>`}).join('')}</svg>`}
+function lineChart(pts,{h=110}={}){
+  if(pts.length<2)return '<p class="muted small">Add at least 2 entries to see a trend.</p>';
+  const W=320,P=24,vs=pts.map(p=>p.v),mn=Math.min(...vs),mx=Math.max(...vs),rg=mx-mn||1;
+  const xy=pts.map((p,k)=>[P+k*(W-2*P)/(pts.length-1),10+(1-(p.v-mn)/rg)*h]);
+  return `<svg viewBox="0 0 ${W} ${h+34}" class="chart"><polyline fill="none" stroke="var(--pri)" stroke-width="2.5" stroke-linejoin="round" points="${xy.map(p=>p.join(',')).join(' ')}"/>${xy.map((p,k)=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--pri)"><title>${esc(pts[k].l)}: ${fmtFull(pts[k].v)}</title></circle>`).join('')}
+  <text x="${xy[0][0]}" y="${h+30}" class="cl" text-anchor="start">${esc(pts[0].l)}</text><text x="${xy[xy.length-1][0]}" y="${h+30}" class="cl" text-anchor="end">${esc(pts[pts.length-1].l)}</text>
+  <text x="${xy[xy.length-1][0]-6}" y="${xy[xy.length-1][1]<24?xy[xy.length-1][1]+16:xy[xy.length-1][1]-7}" class="cv" text-anchor="end">${fmtN(vs[vs.length-1])}</text></svg>`}
+function hBars(rows,fmt=fmtN){if(!rows.length)return '<p class="muted small">No data yet.</p>';const mx=Math.max(...rows.map(r=>r.v),1);return rows.map(r=>`<div class="hb${r.act?' tap':''}"${r.act||''}><span>${esc(r.l)}</span><div><i style="width:${r.v/mx*100}%"></i></div><b>${fmt(r.v)}</b></div>`).join('')}
+const progress=(v,t,cls='')=>`<div class="bar ${cls}"><i style="width:${Math.min(100,t?v/t*100:0)}%"></i></div>`;
+const tile=(v,l,act='')=>`<div class="tile${act?' tap':''}"${act}><b>${v}</b><span>${l}</span></div>`;
+
+/* ---------- Home ---------- */
+function weekStart(d){const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
+function nudges(){
+  const n=[],T=today(),P=db.items.filter(pub);
+  const lastPub=P.map(i=>i.publishDate).filter(Boolean).sort().pop();
+  if(!P.length)n.push(['📅','Publish your first upload, then keep a fixed weekly slot.']);
+  else if(lastPub&&days(lastPub,T)>7)n.push(['⏰',`No upload for ${days(lastPub,T)} days. Consistency is one of the strongest growth levers – pick a fixed day each week.`]);
+  const od=db.items.filter(i=>['idea','planned'].includes(i.status)&&i.recordDate&&i.recordDate<T);
+  if(od.length)n.push(['⚠️',`${od.length} recording(s) overdue – reschedule or mark as recorded.`,'pod']);
+  const nod=db.items.filter(i=>i.type==='podcast'&&i.status==='planned'&&!i.recordDate);
+  if(nod.length)n.push(['🎙️',`${nod.length} podcast(s) to record have no date yet – fix a date with the guest.`,'pod']);
+  const late=db.items.filter(i=>!pub(i)&&i.publishDate&&i.publishDate<T&&!['idea','planned'].includes(i.status));
+  if(late.length)n.push(['📤',`${late.length} upload(s) are past their publish date.`,'content']);
+  const stale=P.filter(i=>i.publishDate&&days(i.publishDate,T)<=90&&(!i.statsDate||days(i.statsDate,T)>14));
+  if(stale.length)n.push(['📊',`Update stats for ${stale.length} recent upload(s) – or use YouTube sync in Settings.`,'content']);
+  const inc=P.filter(i=>i.publishDate&&days(i.publishDate,T)<=30&&checkCount(i)<10);
+  if(inc.length)n.push(['✅',`${inc.length} recent upload(s) have an incomplete growth checklist (end screen, Shorts clips, pinned comment…).`,'content']);
+  if(P.some(i=>i.type==='podcast'&&days(i.publishDate||T,T)<=60)&&!P.some(i=>i.type==='short'&&days(i.publishDate||T,T)<=30))n.push(['⚡','No Shorts in the last 30 days. Clip 2–3 best moments from each podcast into Shorts to reach new viewers.']);
+  const wd=bestWeekday();if(wd)n.push(['📈',`Your uploads published on ${wd} get the most views on average.`,'growth']);
+  if(P.length&&!db.items.some(i=>!pub(i)&&i.status!=='idea'))n.push(['🗂️','Nothing in the pipeline. Plan your next 2–3 uploads so you never miss a week.','content']);
+  if(!db.ideas.length)n.push(['💡','Your ideas bank is empty – save ideas as they come (Growth tab).','growth']);
+  if(db.items.length&&(!db.lastBackup||Date.now()-db.lastBackup>14*864e5))n.push(['💾','Back up your data (Settings → Export backup).','settings']);
+  return n;
+}
+function homeView(){
+  if(!db.items.length&&!db.guests.length)return `<div class="empty"><div class="big">📺</div><h2>Welcome to ChannelPad</h2><p>Plan videos and podcasts, track guests, log views and watch hours, and get tips to grow your channel. Everything stays on this phone.</p>
+    <p><button class="btn" data-act="newItem">+ Plan first upload</button></p><p><button class="btn sec" data-act="demo">Load demo data to explore</button></p><p class="small">Have a YouTube channel already? <button class="link" data-act="tab" data-tab="settings">Import your uploads</button></p></div>`;
+  const P=db.items.filter(pub),T=today(),pods=db.items.filter(i=>i.type==='podcast');
+  const subs=curSubs(),hrs=curHours();
+  const ws=weekStart(new Date()),thisWeek=P.filter(i=>i.publishDate&&new Date(i.publishDate+'T00:00')>=ws).length;
+  const weeks=[];for(let k=11;k>=0;k--){const s=new Date(ws);s.setDate(s.getDate()-7*k);const e=new Date(s);e.setDate(e.getDate()+7);weeks.push({l:`${s.getDate()}/${s.getMonth()+1}`,v:P.filter(i=>{if(!i.publishDate)return false;const d=new Date(i.publishDate+'T00:00');return d>=s&&d<e}).length})}
+  const up=db.items.filter(i=>!pub(i)).flatMap(i=>{const r=[];if(['idea','planned'].includes(i.status)&&i.recordDate)r.push({d:i.recordDate,i,w:'Record'});if(i.publishDate)r.push({d:i.publishDate,i,w:'Publish'});return r}).filter(x=>x.d<=addDays(14)).sort((a,b)=>a.d.localeCompare(b.d));
+  const top=[...P].sort((a,b)=>(+b.views||0)-(+a.views||0)).slice(0,5);
+  const nz=nudges();
+  let lastD='';
+  return `<div class="card"><div class="row sb"><b>${esc(db.channel.name)}</b><span class="small muted">${lastSnap()?'stats from '+fmtD(lastSnap().date):''}</span></div>
+  <div class="tiles">${tile(fmtN(subs),'Subscribers',' data-act="tab" data-tab="growth"')}${tile(fmtN(sum(P,i=>i.views)),'Views (logged uploads)')}${tile(fmtN(sum(P,i=>i.hours)),'Watch hours (logged)')}
+  ${tile(P.filter(i=>i.type==='video').length,'Videos published',' data-act="goContent" data-type="video"')}${tile(P.filter(i=>i.type==='short').length,'Shorts published',' data-act="goContent" data-type="short"')}${tile(pods.filter(pub).length,'Podcasts published',' data-act="goPod" data-seg="done"')}
+  ${tile(pods.filter(i=>['idea','planned'].includes(i.status)).length,'Podcasts to record',' data-act="goPod" data-seg="pending"')}${tile(pods.filter(i=>['recorded','editing','scheduled'].includes(i.status)).length,'Podcasts in editing',' data-act="goPod" data-seg="post"')}${tile(db.guests.length,'Guests',' data-act="goPod" data-seg="guests"')}</div></div>
+  <div class="card"><b>Monetization progress</b>
+  <div class="row sb small" style="margin-top:8px"><span>Subscribers</span><span>${fmtFull(subs)} / 1,000</span></div>${progress(subs,1000,subs>=1000?'g':'')}
+  <div class="row sb small" style="margin-top:8px"><span>Watch hours (last 12 months)</span><span>${fmtFull(Math.round(hrs.v))} / 4,000</span></div>${progress(hrs.v,4000,hrs.v>=4000?'g':'')}
+  <div class="muted small">${hrs.src==='items'?'Estimated from your logged uploads. Log the exact figure from YouTube Studio in Growth → Channel stats.':'From your latest channel stats entry.'}</div></div>
+  <div class="card"><div class="row sb"><b>Uploads per week</b><span class="badge ${thisWeek>=(db.goals.perWeek||1)?'b-good':'b-amber'}">This week ${thisWeek}/${db.goals.perWeek||1}</span></div>${barChart(weeks,{h:80})}</div>
+  ${nz.length?`<div class="card"><b>Growth to-do</b>${nz.map(([e,t,tab])=>`<div class="nudge${tab?' tap':''}"${tab?` data-act="tab" data-tab="${tab}"`:''}><span class="e">${e}</span><span>${t}</span></div>`).join('')}</div>`:''}
+  <div class="card"><div class="row sb"><b>Next 14 days</b><button class="btn sm" data-act="newItem">+ New</button></div>
+  ${up.length?up.map(x=>`${x.d!==lastD?`<div class="day">${x.d<T?'⚠️ Overdue · ':x.d===T?'Today · ':''}${fmtD(lastD=x.d)}</div>`:''}<div class="row tap" data-act="openItem" data-id="${x.i.id}" style="padding:4px 0"><span class="badge ${x.w==='Record'?'s-planned':'s-scheduled'}">${x.w}</span><span class="grow">${TI[x.i.type]} ${esc(x.i.title)}${(x.i.guests||[]).length?` <span class="muted small">with ${esc(x.i.guests.map(gName).join(', '))}</span>`:''}</span></div>`).join(''):'<p class="muted small">Nothing scheduled. Plan your next upload!</p>'}</div>
+  ${top.length?`<div class="card"><b>Top uploads by views</b>${hBars(top.map(i=>({l:i.title,v:+i.views||0,act:` data-act="openItem" data-id="${i.id}"`})))}</div>`:''}`;
+}
+
+/* ---------- Content ---------- */
+function itemCard(i){
+  const g=(i.guests||[]).map(gName).join(', ');
+  const T=today(),overdue=['idea','planned'].includes(i.status)&&i.recordDate&&i.recordDate<T;
+  const d=pub(i)?(i.publishDate?'Published '+fmtD(i.publishDate):''):['idea','planned'].includes(i.status)?(i.recordDate?'Record '+fmtD(i.recordDate):''):(i.publishDate?'Publish '+fmtD(i.publishDate):'');
+  return `<div class="card tap" data-act="openItem" data-id="${i.id}"><div class="row sb" style="align-items:flex-start"><b class="grow">${TI[i.type]} ${esc(i.title||'Untitled')}</b><span class="badge s-${i.status}">${STL[i.status]}</span></div>
+  <div class="muted small">${TYPES[i.type]}${g?' · with '+esc(g):''}${d?' · '+d:''}${overdue?' <span class="badge b-bad">Overdue</span>':''}</div>
+  ${pub(i)?`<div class="stats small"><span>👁 ${fmtN(i.views)}</span><span>⏱ ${fmtN(i.hours)} h</span><span>👍 ${fmtN(i.likes)}</span><span>💬 ${fmtN(i.comments)}</span><span>✅ ${checkCount(i)}/${CHECK.length}</span></div>`:''}</div>`;
+}
+function contentView(){
+  const c=ui.cf;
+  return `<div class="row" style="margin-bottom:10px"><input class="grow" style="margin:0" placeholder="Search titles, guests, keywords…" value="${esc(c.q)}" data-inp="q"><button class="btn" data-act="newItem">+ New</button></div>
+  <div class="seg">${Object.entries({all:'All',...TYPES}).map(([k,v])=>`<button class="${c.type===k?'on':''}" data-act="cf" data-k="type" data-v="${k}">${k==='all'?'':TI[k]+' '}${v}</button>`).join('')}</div>
+  <div class="row2"><label>Stage<select data-chg="cf" data-k="status"><option value="all">All stages</option><option value="pipeline"${c.status==='pipeline'?' selected':''}>Not yet published</option>${opts(STL,c.status)}</select></label>
+  <label>Sort<select data-chg="cf" data-k="sort">${opts({new:'Newest first',upcoming:'Upcoming first',views:'Most views',hours:'Most watch hours',eng:'Best engagement'},c.sort)}</select></label></div>
+  <div id="list"></div>`;
+}
+function drawList(){
+  const c=ui.cf,q=c.q.trim().toLowerCase(),key=i=>i.publishDate||i.recordDate||localISO(new Date(i.created||0));
+  let L=db.items.filter(i=>(c.type==='all'||i.type===c.type)&&(c.status==='all'||(c.status==='pipeline'?!pub(i):i.status===c.status))&&(!q||[i.title,i.topic,i.notes,...(i.guests||[]).map(gName)].join(' ').toLowerCase().includes(q)));
+  const eng=i=>+i.views?((+i.likes||0)+(+i.comments||0))/i.views:-1;
+  L.sort({new:(a,b)=>key(b).localeCompare(key(a)),upcoming:(a,b)=>(pub(a)-pub(b))||key(a).localeCompare(key(b)),views:(a,b)=>(+b.views||0)-(+a.views||0),hours:(a,b)=>(+b.hours||0)-(+a.hours||0),eng:(a,b)=>eng(b)-eng(a)}[c.sort]);
+  const P=L.filter(pub);
+  $('#list').innerHTML=(L.length?`<p class="muted small">${L.length} item(s)${P.length?` · ${fmtN(sum(P,i=>i.views))} views · ${fmtN(sum(P,i=>i.hours))} watch hours`:''}</p>`:'')+(L.map(itemCard).join('')||'<div class="empty">Nothing here yet.</div>');
+}
+function itemView(i){
+  const v=+i.views||0,ck=checkCount(i),age=i.publishDate&&pub(i)?Math.max(1,days(i.publishDate,today())):0;
+  const g=i.guests||[];
+  return `<div class="card"><div class="row sb"><span class="badge">${TI[i.type]} ${TYPES[i.type]}</span><span class="badge s-${i.status}">${STL[i.status]}</span></div>
+  <h2 style="margin:8px 0 4px">${esc(i.title||'Untitled')}</h2>${i.topic?`<div class="muted small">🔑 Keyword: ${esc(i.topic)}</div>`:''}
+  <div class="kv small">${g.length?`<span>Guest(s)</span><b>${g.map(id=>`<button class="link" data-act="openGuest" data-id="${id}">${esc(gName(id))}</button>`).join(', ')}</b>`:''}
+  <span>Record date</span><b>${fmtD(i.recordDate)||'—'}</b><span>Publish date</span><b>${fmtD(i.publishDate)||'—'}</b>${i.duration?`<span>Length</span><b>${esc(i.duration)} min</b>`:''}</div>
+  <label>Stage<select data-chg="status" data-id="${i.id}">${opts(STL,i.status)}</select></label>
+  <div class="row"><button class="btn sm" data-act="editItem" data-id="${i.id}">✎ Edit</button>${i.videoId?`<a class="btn sm sec" href="https://www.youtube.com/watch?v=${esc(i.videoId)}" target="_blank" rel="noopener">▶ Open on YouTube</a>`:''}<button class="btn sm sec" data-act="dupItem" data-id="${i.id}">Duplicate</button><button class="btn sm danger" data-act="delItem" data-id="${i.id}">Delete</button></div></div>
+  ${pub(i)||v?`<div class="card"><div class="row sb"><b>Performance</b><button class="btn sm" data-act="statsItem" data-id="${i.id}">Update stats</button></div>
+  <div class="tiles">${tile(fmtN(v),'Views')}${tile(fmtN(i.hours),'Watch hours')}${tile(fmtN(i.likes),'Likes')}${tile(fmtN(i.comments),'Comments')}${tile(fmtN(i.subs),'Subs gained')}${tile(fmtN(i.impr),'Impressions')}${tile(i.ctr?esc(i.ctr)+'%':'—','CTR')}${tile(esc(i.avd||'—'),'Avg view duration')}</div>
+  <div class="kv small"><span>Engagement rate</span><b>${v?(((+i.likes||0)+(+i.comments||0))/v*100).toFixed(1)+'%':'—'}</b>${age?`<span>Views per day</span><b>${fmtN(v/age)}</b>`:''}<span>Subs per 1,000 views</span><b>${v&&i.subs?(i.subs/v*1000).toFixed(1):'—'}</b><span>Stats updated</span><b>${fmtD(i.statsDate)||'never'}</b></div>
+  ${(i.hist||[]).length>1?`<div class="small muted">Views over time</div>${lineChart(i.hist.map(h=>({l:h.d.slice(5).replace('-','/'),v:+h.v||0})))}`:''}
+  ${statTips(i)}</div>`:''}
+  <div class="card"><div class="row sb"><b>Growth checklist</b><span class="badge ${ck>=12?'b-good':ck>=7?'b-amber':'s-idea'}">${ck}/${CHECK.length}</span></div>${progress(ck,CHECK.length,ck>=12?'g':'')}
+  ${CHECK.map(([k,t])=>`<label class="chk${i.check&&i.check[k]?' done':''}"><input type="checkbox" data-chg="chk" data-id="${i.id}" data-k="${k}"${i.check&&i.check[k]?' checked':''}><span>${esc(t)}</span></label>`).join('')}</div>
+  <div class="card"><b>Notes</b><p class="small" style="white-space:pre-wrap">${esc(i.notes)||'<span class="muted">No notes. Tap Edit to add an outline or guest questions.</span>'}</p></div>`;
+}
+function statTips(i){
+  const t=[];const ctr=parseFloat(i.ctr),v=+i.views||0;
+  if(ctr&&ctr<4)t.push('CTR is below ~4%: test a new thumbnail (bigger face, fewer words) or a sharper title.');
+  if(ctr>=8)t.push('Great CTR – reuse this thumbnail/title style.');
+  const [m,s]=(i.avd||'').split(':').map(Number);const avdMin=(m||0)+(s||0)/60;
+  if(avdMin&&+i.duration&&avdMin/i.duration<.3)t.push(`Viewers watch only ~${Math.round(avdMin/i.duration*100)}% on average: tighten the intro and cut slow parts.`);
+  if(v>=200&&((+i.likes||0)+(+i.comments||0))/v<.02)t.push('Low engagement: ask a specific question in the video and pin it as a comment.');
+  return t.length?`<div class="tip">💡 ${t.join('<br>💡 ')}</div>`:'';
+}
+function itemForm(i){
+  i=i||{type:'video',status:'planned'};
+  return `<form data-form="item" data-id="${i.id||''}">${i.ideaId?`<input type="hidden" name="ideaId" value="${i.ideaId}">`:''}
+  <div class="row2"><label>Type<select name="type">${opts(TYPES,i.type)}</select></label><label>Stage<select name="status">${opts(STL,i.status)}</select></label></div>
+  <label>Title<input name="title" value="${esc(i.title)}" maxlength="100" required data-inp="tcount"><span class="small" id="tcount">${(i.title||'').length}/100 · aim for under 60</span></label>
+  <label>Main keyword / topic<input name="topic" value="${esc(i.topic)}" placeholder="what people would search for"></label>
+  <fieldset><legend>Guests (podcasts / collaborations)</legend>${db.guests.map(g=>`<label class="chk"><input type="checkbox" name="g" value="${g.id}"${(i.guests||[]).includes(g.id)?' checked':''}><span>${esc(g.name)}</span></label>`).join('')}
+  <input name="newGuests" placeholder="New guest(s): names separated by commas"></fieldset>
+  <div class="row2"><label>Record date<input type="date" name="recordDate" value="${i.recordDate||''}"></label><label>Publish date<input type="date" name="publishDate" value="${i.publishDate||''}"></label></div>
+  <div class="row2"><label>YouTube link or video ID<input name="url" value="${esc(i.videoId?'https://youtu.be/'+i.videoId:'')}" placeholder="https://youtu.be/…"></label><label>Length (minutes)<input name="duration" type="number" min="0" step="any" value="${esc(i.duration)}"></label></div>
+  <label>Notes / outline / questions for the guest<textarea name="notes" rows="5">${esc(i.notes)}</textarea></label>
+  <button class="btn full">Save</button></form>`;
+}
+function statsForm(i){return `<form data-form="stats" data-id="${i.id}"><p class="small muted">Copy these from YouTube Studio → Content → this video → Analytics. Views, likes and comments can also be updated automatically with YouTube sync (Settings).</p>
+  <div class="row2">${SF.map(([k,l,t])=>`<label>${l}<input name="${k}" type="${t}" ${t==='number'?'min="0" step="any" inputmode="decimal"':'placeholder="4:30"'} value="${esc(i[k])}"></label>`).join('')}</div><button class="btn full">Save stats</button></form>`}
+
+/* ---------- Podcasts & guests ---------- */
+function podView(){
+  const P=db.items.filter(i=>i.type==='podcast');
+  const seg={pending:P.filter(i=>['idea','planned'].includes(i.status)).sort(byAsc('recordDate')),post:P.filter(i=>['recorded','editing','scheduled'].includes(i.status)).sort(byAsc('publishDate')),done:P.filter(pub).sort(byDesc('publishDate'))};
+  const L={pending:'To record',post:'Editing',done:'Published',guests:'Guests'};
+  let body;
+  if(ui.pod==='guests'){
+    const G=[...db.guests].sort((a,b)=>a.name.localeCompare(b.name));
+    body=`<div class="row sb" style="margin-bottom:8px"><span class="muted small">${G.length} guest(s)</span><button class="btn sm" data-act="newGuest">+ Guest</button></div>`+(G.map(g=>{const s=guestStats(g.id);return `<div class="card tap" data-act="openGuest" data-id="${g.id}"><div class="row sb"><b>${esc(g.name)}</b><span class="badge ${INVC[g.invite]||''}">${INV[g.invite]||''}</span></div>
+    <div class="muted small">${esc(g.topic||'')}${g.topic?' · ':''}${s.done.length} published · ${s.pending.length} pending${s.views?` · ${fmtN(s.views)} views`:''}</div></div>`}).join('')||'<div class="empty">No guests yet. Add people you want to interview.</div>');
+  }else{
+    const L2=seg[ui.pod];
+    body=(ui.pod==='done'&&L2.length?`<div class="card"><div class="tiles">${tile(L2.length,'Episodes')}${tile(fmtN(sum(L2,i=>i.views)),'Total views')}${tile(fmtN(sum(L2,i=>i.hours)),'Watch hours')}${tile(fmtN(sum(L2,i=>i.views)/L2.length),'Avg views / episode')}</div></div>`:'')
+    +(ui.pod==='pending'?'<p class="muted small">Podcasts still to be conducted, by recording date.</p>':ui.pod==='post'?'<p class="muted small">Recorded, waiting to be edited or published.</p>':'')
+    +(L2.map(itemCard).join('')||'<div class="empty">Nothing here.</div>');
+  }
+  return `<div class="row sb" style="margin-bottom:10px"><b>Podcasts</b><button class="btn" data-act="newItem" data-type="podcast">+ Podcast</button></div>
+  <div class="seg">${Object.entries(L).map(([k,l])=>`<button class="${ui.pod===k?'on':''}" data-act="podSeg" data-seg="${k}">${l} (${k==='guests'?db.guests.length:seg[k].length})</button>`).join('')}</div>${body}`;
+}
+function guestView(g){
+  const s=guestStats(g.id);
+  const ph=(g.contact||'').replace(/[^\d+]/g,'');
+  return `<div class="card"><div class="row sb"><h2 style="margin:0">${esc(g.name)}</h2><span class="badge ${INVC[g.invite]||''}">${INV[g.invite]||''}</span></div>
+  ${g.topic?`<div class="muted">${esc(g.topic)}</div>`:''}
+  <div class="kv small">${g.contact?`<span>Contact</span><b>${esc(g.contact)}</b>`:''}${g.link?`<span>Link</span><b><a class="link" href="${esc(/^https?:/.test(g.link)?g.link:'https://'+g.link)}" target="_blank" rel="noopener">Open</a></b>`:''}<span>Episodes published</span><b>${s.done.length}</b><span>Pending</span><b>${s.pending.length}</b><span>Views from episodes</span><b>${fmtFull(s.views)}</b><span>Watch hours</span><b>${fmtFull(Math.round(s.hours))}</b></div>
+  <label>Invitation status<select data-chg="invite" data-id="${g.id}">${opts(INV,g.invite)}</select></label>
+  <div class="row">${ph.length>6?`<a class="btn sm sec" href="https://wa.me/${ph.replace('+','')}" target="_blank" rel="noopener">WhatsApp</a><a class="btn sm sec" href="tel:${esc(ph)}">Call</a>`:''}${/@/.test(g.contact||'')?`<a class="btn sm sec" href="mailto:${esc(g.contact)}">Email</a>`:''}<button class="btn sm" data-act="editGuest" data-id="${g.id}">✎ Edit</button><button class="btn sm danger" data-act="delGuest" data-id="${g.id}">Delete</button></div></div>
+  ${g.notes?`<div class="card"><b>Notes</b><p class="small" style="white-space:pre-wrap">${esc(g.notes)}</p></div>`:''}
+  <div class="row sb"><h3>Episodes</h3><button class="btn sm" data-act="newItem" data-type="podcast" data-guest="${g.id}">+ Plan podcast</button></div>${s.eps.map(itemCard).join('')||'<p class="muted small">No episodes yet.</p>'}`;
+}
+function guestForm(g){g=g||{invite:'toinvite'};return `<form data-form="guest" data-id="${g.id||''}"><label>Name<input name="name" required value="${esc(g.name)}"></label>
+  <label>Expertise / topic<input name="topic" value="${esc(g.topic)}" placeholder="e.g. Cardiologist, fitness coach"></label>
+  <div class="row2"><label>Phone or email<input name="contact" value="${esc(g.contact)}"></label><label>Social / website link<input name="link" value="${esc(g.link)}"></label></div>
+  <label>Invitation status<select name="invite">${opts(INV,g.invite)}</select></label>
+  <label>Notes (availability, topics to cover…)<textarea name="notes" rows="4">${esc(g.notes)}</textarea></label><button class="btn full">Save guest</button></form>`}
+
+/* ---------- Growth ---------- */
+function growthView(){
+  const S=snapsSorted(),subs=curSubs(),hrs=curHours(),G=db.goals,T=today();
+  let pace='';const recent=S.filter(s=>days(s.date,T)<=120);
+  if(recent.length>=2){const a=recent[0],b=recent[recent.length-1],d=Math.max(1,days(a.date,b.date));const per=(b.subs-a.subs)/d;pace=`Current pace: <b>${per>=0?'+':''}${per.toFixed(1)} subscribers/day</b>`;
+    if(G.subs>subs&&per>0){pace+=` → reach ${fmtFull(G.subs)} in about <b>${Math.ceil((G.subs-subs)/per)} days</b>`}}
+  let need='';if(G.subsDate&&G.subs>subs){const d=days(T,G.subsDate);need=d>0?`To hit ${fmtFull(G.subs)} by ${fmtD(G.subsDate)} you need <b>${((G.subs-subs)/d).toFixed(1)}/day</b>.`:'Goal date has passed – set a new one.'}
+  const P=db.items.filter(i=>pub(i)&&+i.views>0);
+  const byType=Object.keys(TYPES).map(t=>{const x=P.filter(i=>i.type===t);return{l:TYPES[t],v:x.length?sum(x,i=>i.views)/x.length:0}}).filter(r=>r.v);
+  const wdG={};P.filter(i=>i.publishDate).forEach(i=>{const d=new Date(i.publishDate+'T00:00').getDay();(wdG[d]=wdG[d]||[]).push(+i.views)});
+  const wdData=[1,2,3,4,5,6,0].map(d=>({l:WD[d].slice(0,3),v:wdG[d]?wdG[d].reduce((a,b)=>a+b,0)/wdG[d].length:0}));
+  const gRows=db.guests.map(g=>({l:g.name,v:guestStats(g.id).views,act:` data-act="openGuest" data-id="${g.id}"`})).filter(r=>r.v).sort((a,b)=>b.v-a.v).slice(0,8);
+  const recentP=[...P].filter(i=>i.publishDate).sort(byDesc('publishDate')).slice(0,10).reverse();
+  return `<div class="card"><div class="row sb"><b>Goals</b><button class="btn sm sec" data-act="editGoals">Edit goals</button></div>
+  <div class="row sb small" style="margin-top:8px"><span>Subscribers</span><span>${fmtFull(subs)} / ${fmtFull(G.subs)}</span></div>${progress(subs,G.subs,subs>=G.subs?'g':'')}
+  <div class="row sb small" style="margin-top:8px"><span>Watch hours (12 months)</span><span>${fmtFull(Math.round(hrs.v))} / ${fmtFull(G.hours)}</span></div>${progress(hrs.v,G.hours,hrs.v>=G.hours?'g':'')}
+  ${pace||need?`<p class="small">${pace}${pace&&need?'<br>':''}${need}</p>`:''}
+  <div class="tip">YouTube Partner Program needs <b>1,000 subscribers</b> plus <b>4,000 public watch hours in 12 months</b> (or 10M Shorts views in 90 days). Check the current rules in YouTube Studio → Earn.</div></div>
+  <div class="card"><div class="row sb"><b>Channel stats log</b><button class="btn sm" data-act="newSnap">+ Log today</button></div>
+  <p class="muted small">Every week or two, copy subscribers, total views and watch hours (last 365 days) from YouTube Studio to track your growth.</p>
+  ${lineChart(S.map(s=>({l:s.date.slice(5).replace('-','/'),v:+s.subs||0})))}
+  ${S.length?`<div class="small">${S.slice(-6).reverse().map((s,k,a)=>{const p=a[k+1];const d=p?(+s.subs)-(+p.subs):null;return `<div class="row sb tap" data-act="editSnap" data-id="${s.id}" style="padding:5px 0;border-bottom:1px solid var(--line)"><span>${fmtD(s.date)}</span><span><b>${fmtFull(s.subs)}</b> subs${d!=null?` <span class="${d>=0?'check-ok':'check-bad'}">(${d>=0?'+':''}${d})</span>`:''}${s.views!==''&&s.views!=null?` · ${fmtN(s.views)} views`:''}${s.hours!==''&&s.hours!=null?` · ${fmtN(s.hours)} h`:''}</span></div>`}).join('')}</div>`:''}</div>
+  <div class="card"><b>What works on your channel</b>
+  <h3>Average views by type</h3>${hBars(byType)}
+  <h3>Average views by publish day</h3>${P.length>=3?barChart(wdData,{h:70}):'<p class="muted small">Log views for at least 3 uploads.</p>'}
+  <h3>Views of last 10 uploads</h3>${barChart(recentP.map(i=>({l:(i.publishDate||'').slice(5).replace('-','/'),v:+i.views||0})),{h:80})}
+  <h3>Guests by episode views</h3>${hBars(gRows)}</div>
+  <div class="card"><b>💡 Ideas bank</b><form data-form="idea" class="row" style="margin:8px 0"><input name="text" style="margin:0;flex:1 1 100%" placeholder="New video or podcast idea…" required><select name="type" style="margin:0;flex:1">${opts(TYPES,'video')}</select><button class="btn">Add</button></form>
+  ${db.ideas.map(d=>`<div class="row" style="padding:6px 0;border-bottom:1px solid var(--line)"><span class="grow">${TI[d.type]||''} ${esc(d.text)}</span><button class="btn sm sec" data-act="planIdea" data-id="${d.id}">Plan →</button><button class="btn sm danger" data-act="delIdea" data-id="${d.id}">✕</button></div>`).join('')||'<p class="muted small">Save every idea: viewer questions, comments, trending topics in your field, topics your guests know well.</p>'}</div>
+  <div class="card"><b>🔤 Title checker</b><label style="margin-top:8px">Title<input id="tt" data-inp="tcheck" placeholder="Type a title to check"></label><label>Keyword (optional)<input id="tk" data-inp="tcheck" placeholder="e.g. diabetes diet"></label><div id="tres" class="small"></div></div>
+  <div class="card"><b>📘 Growth playbook</b>${PLAYBOOK.map(([h,b])=>`<details><summary>${h}</summary>${b}</details>`).join('')}</div>`;
+}
+function titleCheck(){
+  const t=($('#tt')||{}).value||'',k=(($('#tk')||{}).value||'').trim().toLowerCase();if(!t){$('#tres').innerHTML='';return}
+  const caps=(t.match(/[A-Z]/g)||[]).length/Math.max(1,(t.match(/[a-z]/gi)||[]).length);
+  const r=[[t.length<=60,`${t.length} characters ${t.length<=60?'– fits on phones':'– may get cut off; aim for ≤ 60'}`],[t.length>=25,t.length>=25?'Long enough to be descriptive':'Very short – add what the viewer gets'],
+  [/\d/.test(t),/\d/.test(t)?'Contains a number (numbers attract clicks)':'Consider a number (e.g. "5 mistakes…", "in 10 minutes")'],
+  [/\b(how|why|what|when|should|mistake|secret|truth|never|stop|best|worst|vs|explained|guide)\b|\?/i.test(t),'Curiosity / benefit word '+(/\b(how|why|what|when|should|mistake|secret|truth|never|stop|best|worst|vs|explained|guide)\b|\?/i.test(t)?'present':'missing – try how/why/mistakes/explained')],
+  [caps<.5,caps<.5?'Not shouting (good)':'Too many CAPITALS – use them for 1–2 words only']];
+  if(k){const pos=t.toLowerCase().indexOf(k);r.push([pos>=0&&pos<30,pos<0?'Keyword not in the title':pos<30?'Keyword near the start (good)':'Move the keyword nearer the start'])}
+  const sc=r.filter(x=>x[0]).length;
+  $('#tres').innerHTML=r.map(([ok,m])=>`<div class="${ok?'check-ok':'check-bad'}">${ok?'✔':'✖'} ${esc(m)}</div>`).join('')+`<p><b>Score: ${sc}/${r.length}</b></p>`;
+}
+const PLAYBOOK=[
+['Consistency beats volume','<p>Pick a schedule you can keep for 6 months (e.g. 1 long video + 2 Shorts per week). Set it in Goals; the Home screen tracks it. Batch-record podcasts so you always have 2–3 episodes ready.</p>'],
+['Titles and thumbnails decide the click','<ul><li>Title under 60 characters, keyword early, a clear promise.</li><li>Thumbnail: one face with emotion, 3–4 big words max, high contrast, readable on a small phone.</li><li>If CTR is under ~4% after 48 hours, change the thumbnail first, then the title.</li></ul>'],
+['Keep people watching','<ul><li>Hook in the first 30 seconds: say what they will get, skip long intros.</li><li>For podcasts, open with the best 20–30 second clip of the guest.</li><li>Add chapters; cut slow parts; change the visual every few seconds.</li><li>Watch the retention graph in Studio and fix where people leave.</li></ul>'],
+['Make every podcast work 5 times','<ul><li>Full episode on the main channel.</li><li>3–5 Shorts of the best moments (with captions).</li><li>1–2 mid-length clips (5–10 min) on single questions.</li><li>Community post / quote image.</li><li>Ask the guest to share it with their audience – send them the clips.</li></ul>'],
+['Grow with guests','<ul><li>Invite guests whose audience overlaps yours, and people your viewers ask about.</li><li>Send questions in advance; record a 1-minute trailer.</li><li>Tag the guest in the description and pinned comment.</li><li>Track which guests bring the most views (Growth → Guests by views) and invite similar people.</li></ul>'],
+['Search and suggested traffic','<ul><li>Find keywords with YouTube search autocomplete and the "Research" tab in Studio.</li><li>Answer real viewer questions; use their words in the title.</li><li>Group videos into playlists by topic and link them with end screens.</li></ul>'],
+['Community and engagement','<ul><li>Pin a comment with a question.</li><li>Reply to every comment in the first 24 hours.</li><li>Turn good comments into new video ideas (Ideas bank).</li></ul>'],
+['Review monthly','<ul><li>Log channel stats every 1–2 weeks.</li><li>Check which type, day and guest gets the most views (above).</li><li>Make more of what works; drop what doesn\'t.</li></ul>']];
+
+/* ---------- Settings & YouTube sync ---------- */
+function settingsView(){
+  const a=db.api;
+  return `<div class="card"><b>Channel</b><form data-form="channel" class="row" style="margin-top:8px"><input name="name" class="grow" style="margin:0" value="${esc(db.channel.name)}"><button class="btn">Save</button></form></div>
+  <div class="card"><b>🔄 YouTube sync (optional)</b>
+  <p class="small muted">Automatically fetch subscribers, total views, and each upload's views, likes and comments, or import all your uploads. Watch hours, CTR and impressions are only in YouTube Studio, so enter those yourself.</p>
+  <form data-form="api"><label>YouTube Data API key<input name="key" value="${esc(a.key)}" autocomplete="off" placeholder="AIza…"></label>
+  <label>Your channel: @handle, channel link or channel ID<input name="channel" value="${esc(a.channel)}" placeholder="@yourchannel"></label><button class="btn sec full">Save sync settings</button></form>
+  <div class="row" style="margin-top:10px"><button class="btn" data-act="sync"${a.key&&a.channel?'':' disabled'}>Sync stats now</button><button class="btn sec" data-act="importUploads"${a.key&&a.channel?'':' disabled'}>Import my uploads</button></div>
+  <details><summary>How to get a free API key (5 minutes)</summary><ol class="small"><li>Open console.cloud.google.com and sign in with your Google account.</li><li>Create a project (any name).</li><li>APIs &amp; Services → Library → search <b>YouTube Data API v3</b> → Enable.</li><li>APIs &amp; Services → Credentials → Create credentials → <b>API key</b>.</li><li>Edit the key → API restrictions → restrict to YouTube Data API v3. Under Application restrictions choose Websites and add this app's address.</li><li>Paste the key above. It is stored only on this phone.</li></ol></details></div>
+  <div class="card"><b>💾 Backup</b><p class="small muted">All data is stored only on this phone. Clearing browser data deletes it, so export a backup regularly and keep it in Google Drive or email. Last backup: <b>${db.lastBackup?new Date(db.lastBackup).toLocaleString():'never'}</b></p>
+  <div class="row"><button class="btn" data-act="exportAll">⬇ Export backup</button><button class="btn sec" data-act="importAll">⬆ Restore backup</button><button class="btn sec" data-act="csv">Export CSV (Excel)</button></div></div>
+  <div class="card"><b>Install on your phone</b><ul class="small" style="padding-left:18px;margin:6px 0"><li><b>Android (Chrome)</b>: menu ⋮ → <i>Add to Home screen / Install app</i>.</li><li><b>iPhone (Safari)</b>: Share → <i>Add to Home Screen</i>.</li></ul></div>
+  <div class="card"><b>Demo &amp; reset</b><div class="row" style="margin-top:8px">${db.items.some(i=>i.demo)?'<button class="btn sec" data-act="clearDemo">Remove demo data</button>':'<button class="btn sec" data-act="demo">Load demo data</button>'}<button class="btn danger" data-act="wipe">Delete all data</button></div></div>
+  <p class="muted small" style="text-align:center">ChannelPad · offline YouTube channel manager</p>`;
+}
+async function yt(path,params){const u=new URL('https://www.googleapis.com/youtube/v3/'+path);Object.entries({...params,key:db.api.key}).forEach(([k,v])=>u.searchParams.set(k,v));
+  let r;try{r=await fetch(u)}catch(e){throw new Error('No internet connection')}const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||'HTTP '+r.status);return j}
+function chanParams(){const c=db.api.channel.trim();let m=c.match(/(UC[\w-]{22})/);if(m)return{id:m[1]};m=c.match(/@([\w.\-]+)/);if(m)return{forHandle:'@'+m[1]};return{forHandle:'@'+c.replace(/^.*youtube\.com\//,'').split(/[/?]/)[0]}}
+async function getChannel(){const j=await yt('channels',{part:'snippet,statistics,contentDetails',...chanParams()});if(!j.items||!j.items.length)throw new Error('Channel not found – check the handle or ID');return j.items[0]}
+function upsertSnap(s){const ex=db.snaps.find(x=>x.date===s.date);if(ex)Object.assign(ex,s);else db.snaps.push({id:uid(),hours:'',...s})}
+function addHist(i){i.hist=i.hist||[];const d=today(),h=i.hist.find(x=>x.d===d);if(h){h.v=+i.views||0;h.h=+i.hours||0}else i.hist.push({d,v:+i.views||0,h:+i.hours||0})}
+async function videosById(ids){const out=[];for(let k=0;k<ids.length;k+=50){const j=await yt('videos',{part:'snippet,statistics,contentDetails',id:ids.slice(k,k+50).join(',')});out.push(...(j.items||[]))}return out}
+const isoSecs=d=>{const m=(d||'').match(/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/)||[];return(+m[1]||0)*86400+(+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0)};
+async function sync(btn){btn.disabled=true;btn.textContent='Syncing…';try{
+  const ch=await getChannel(),st=ch.statistics||{};
+  if(!db.channel.name||db.channel.name==='My channel')db.channel.name=ch.snippet.title;
+  const prev=lastSnap();upsertSnap({date:today(),subs:+st.subscriberCount||0,views:+st.viewCount||0,hours:prev&&prev.hours!==''?prev.hours:''});
+  const withId=db.items.filter(i=>i.videoId);const vids=await videosById(withId.map(i=>i.videoId));
+  vids.forEach(v=>{const i=withId.find(x=>x.videoId===v.id);if(!i)return;const s=v.statistics||{};i.views=+s.viewCount||0;i.likes=+s.likeCount||0;i.comments=+s.commentCount||0;i.statsDate=today();addHist(i)});
+  save();render(true);toast(`Synced: ${fmtFull(st.subscriberCount)} subscribers, ${vids.length} upload(s) updated`)}catch(e){toast('Sync failed: '+e.message);btn.disabled=false;btn.textContent='Sync stats now'}}
+async function importUploads(btn){btn.disabled=true;btn.textContent='Importing…';try{
+  const ch=await getChannel(),pl=ch.contentDetails.relatedPlaylists.uploads;let ids=[],tok='';
+  do{const j=await yt('playlistItems',{part:'contentDetails',playlistId:pl,maxResults:50,...(tok?{pageToken:tok}:{})});ids.push(...j.items.map(x=>x.contentDetails.videoId));tok=j.nextPageToken}while(tok&&ids.length<1000);
+  const have=new Set(db.items.map(i=>i.videoId));const vids=await videosById(ids.filter(id=>!have.has(id)));let n=0;
+  vids.forEach(v=>{const sn=v.snippet,s=v.statistics||{},secs=isoSecs(v.contentDetails&&v.contentDetails.duration),txt=sn.title+' '+(sn.description||'');
+    const live=sn.liveBroadcastContent;if(live==='live')return;
+    const type=live==='upcoming'?'live':(secs&&secs<=60)||(secs<=180&&/#shorts?\b/i.test(txt))?'short':/podcast|episode|\bep\.?\s?\d/i.test(txt)?'podcast':'video';
+    const pd=localISO(new Date(sn.publishedAt));
+    db.items.push({id:uid(),created:Date.now(),type,status:live==='upcoming'?'scheduled':'published',title:sn.title,topic:'',guests:[],recordDate:'',publishDate:pd,videoId:v.id,duration:secs?Math.round(secs/6)/10:'',notes:'',views:+s.viewCount||0,likes:+s.likeCount||0,comments:+s.commentCount||0,statsDate:today(),hist:[{d:today(),v:+s.viewCount||0,h:0}],check:{}});n++});
+  if(!db.channel.name||db.channel.name==='My channel')db.channel.name=ch.snippet.title;
+  save();render(true);toast(n?`Imported ${n} upload(s). Check types and add guests to podcasts.`:'No new uploads to import')}catch(e){toast('Import failed: '+e.message);btn.disabled=false;btn.textContent='Import my uploads'}}
+function csv(){const cols=['type','status','title','topic','guests','recordDate','publishDate','videoId','duration','views','hours','likes','comments','subs','impr','ctr','avd','checklist'];
+  const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const rows=db.items.map(i=>cols.map(c=>c==='guests'?(i.guests||[]).map(gName).join('; '):c==='checklist'?checkCount(i)+'/'+CHECK.length:c==='type'?TYPES[i.type]:c==='status'?STL[i.status]:i[c]).map(q).join(','));
+  download('channelpad-content-'+today()+'.csv','\ufeff'+[cols.join(','),...rows].join('\n'),'text/csv')}
+
+/* ---------- Demo data ---------- */
+function demo(){
+  const d=addDays,G=[['Dr. Sara Khan','Cardiologist – heart health','done'],['Ali Raza','Fitness coach','done'],['Dr. Omar Malik','Diabetes specialist','done'],['Hina Tariq','Clinical nutritionist','confirmed'],['Prof. Ahmed Shah','Medical educator','invited'],['Dr. Ayesha Noor','Psychiatrist','toinvite']].map(([name,topic,invite])=>({id:uid(),name,topic,invite,contact:'',link:'',notes:'',demo:true}));
+  const it=(o)=>Object.assign({id:uid(),created:Date.now(),topic:'',guests:[],recordDate:'',publishDate:'',videoId:'',duration:'',notes:'',check:{},hist:[],demo:true},o);
+  const C=n=>Object.fromEntries(CHECK.slice(0,n).map(([k])=>[k,true]));
+  const P=(o,v,h,dd)=>it({status:'published',views:v,hours:h,likes:Math.round(v*.04),comments:Math.round(v*.006),subs:Math.round(v*.008),impr:v*9,ctr:(4+Math.random()*4).toFixed(1),avd:`${3+Math.floor(Math.random()*4)}:${String(Math.floor(Math.random()*60)).padStart(2,'0')}`,statsDate:d(-3),publishDate:d(dd),check:C(8+Math.floor(Math.random()*7)),hist:[{d:d(dd+2),v:Math.round(v*.35)},{d:d(dd+7),v:Math.round(v*.7)},{d:d(-3),v}],...o});
+  const items=[
+    P({type:'podcast',title:'Heart attack warning signs most people ignore',topic:'heart attack symptoms',guests:[G[0].id],duration:48},5400,610,-63),
+    P({type:'video',title:'5 blood test results you should never ignore',topic:'blood test',duration:11},3100,240,-56),
+    P({type:'short',title:'Chest pain: when to go to the ER #shorts',duration:.8},12800,95,-52),
+    P({type:'podcast',title:'Exercise after 40: what really works',topic:'exercise after 40',guests:[G[1].id],duration:55},2600,330,-42),
+    P({type:'video',title:'How to read your blood pressure correctly',topic:'blood pressure',duration:9},4300,300,-35),
+    P({type:'short',title:'3 morning habits for lower blood sugar #shorts',duration:.7},8900,61,-30),
+    P({type:'podcast',title:'Type 2 diabetes: can it be reversed?',topic:'reverse diabetes',guests:[G[2].id],duration:62},7200,880,-21),
+    P({type:'video',title:'Cholesterol explained in 8 minutes',topic:'cholesterol',duration:8},1900,130,-14),
+    P({type:'short',title:'Diabetes myth busted #shorts',duration:.6},5100,38,-7),
+    it({type:'podcast',status:'editing',title:'What to eat for a healthy heart',topic:'heart healthy diet',guests:[G[3].id],recordDate:d(-4),publishDate:d(5),notes:'Cut 3 Shorts: oils, salt, fruit myth.'}),
+    it({type:'podcast',status:'planned',title:'Doctor burnout and mental health',topic:'doctor burnout',guests:[G[5].id],notes:'Questions:\n1. Early signs of burnout\n2. Where to get help\n3. Practical daily habits'}),
+    it({type:'podcast',status:'planned',title:'How to study medicine smarter',topic:'study tips medical students',guests:[G[4].id],recordDate:d(-2)}),
+    it({type:'podcast',status:'planned',title:'Thyroid problems in women',topic:'thyroid symptoms women',recordDate:d(8)}),
+    it({type:'video',status:'scheduled',title:'Top 7 signs of vitamin D deficiency',topic:'vitamin D deficiency',publishDate:d(2),check:C(9)}),
+    it({type:'video',status:'idea',title:'Is intermittent fasting safe for diabetics?'})];
+  db.guests.push(...G);db.items.push(...items);
+  db.ideas.push({id:uid(),text:'Viewer question: is coffee bad for blood pressure?',type:'short',demo:true},{id:uid(),text:'Podcast: life as a junior doctor',type:'podcast',demo:true});
+  [[-90,310,18000,900],[-60,520,30000,1650],[-30,780,48000,2600],[-3,1040,62000,3350]].forEach(([dd,subs,views,hours])=>db.snaps.push({id:uid(),date:d(dd),subs,views,hours,demo:true}));
+  if(db.channel.name==='My channel')db.channel.name='Health Talk with Dr. Demo';
+  save();render();toast('Demo data loaded');
+}
+
+/* ---------- Rendering & navigation ---------- */
+const VIEWS={home:homeView,content:contentView,pod:podView,growth:growthView,settings:settingsView};
+function render(keep){
+  const y=scrollY,top=ui.stack[ui.stack.length-1];let html,title;
+  if(top&&top.k==='item'){const i=item(top.id);if(i){html=itemView(i);title=TYPES[i.type]}}
+  if(top&&top.k==='guest'){const g=guest(top.id);if(g){html=guestView(g);title='Guest'}}
+  if(!html){title={home:db.channel.name||'ChannelPad',content:'Content',pod:'Podcasts',growth:'Growth',settings:'Settings'}[ui.tab];html=VIEWS[ui.tab]()}
+  $('#title').textContent=title;$('#back').hidden=!top;$('#app').innerHTML=html;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===ui.tab));
+  if(ui.tab==='content'&&!top&&$('#list'))drawList();
+  scrollTo(0,keep?y:0);
+}
+function push(k,id){ui.stack.push({k,id});history.pushState({n:ui.stack.length},'');render()}
+function sheet(title,html){$('#sheetTitle').textContent=title;$('#sheetBody').innerHTML=html;$('#sheet').hidden=false;$('#sheetBody').parentElement.scrollTop=0;history.pushState({s:1},'')}
+function closeSheet(){if(!$('#sheet').hidden)history.back()}
+addEventListener('popstate',()=>{if(ui.skip){ui.skip=0;return}if(!$('#sheet').hidden){$('#sheet').hidden=true;render(true);return}if(ui.stack.length){ui.stack.pop();render()}});
+function goTab(t){const n=ui.stack.length;ui.stack=[];if(n){ui.skip=1;history.go(-n)}ui.tab=t;render()}
+
+const ACT={
+  tab:d=>goTab(d.tab),back:()=>history.back(),closeSheet,
+  goContent:d=>{ui.cf.type=d.type;ui.cf.status='published';goTab('content')},
+  goPod:d=>{ui.pod=d.seg;goTab('pod')},podSeg:d=>{ui.pod=d.seg;render(true)},
+  cf:d=>{ui.cf[d.k]=d.v;render(true)},
+  newItem:d=>{const pre={type:d.type||(ui.tab==='pod'?'podcast':'video'),status:'planned',guests:d.guest?[d.guest]:[]};sheet(pre.type==='podcast'?'Plan podcast':'New upload',itemForm(pre))},
+  openItem:d=>push('item',d.id),openGuest:d=>push('guest',d.id),
+  editItem:d=>sheet('Edit',itemForm(item(d.id))),statsItem:d=>sheet('Update stats',statsForm(item(d.id))),
+  dupItem:d=>{const s=item(d.id),c=JSON.parse(JSON.stringify(s));Object.assign(c,{id:uid(),created:Date.now(),title:s.title+' (copy)',status:'idea',videoId:'',publishDate:'',recordDate:'',check:{},hist:[]});SF.forEach(([k])=>delete c[k]);delete c.statsDate;db.items.push(c);save();toast('Duplicated as an idea');history.back()},
+  delItem:d=>{if(!confirm('Delete this item?'))return;db.items=db.items.filter(i=>i.id!==d.id);save();toast('Deleted');history.back()},
+  newGuest:()=>sheet('New guest',guestForm()),editGuest:d=>sheet('Edit guest',guestForm(guest(d.id))),
+  delGuest:d=>{if(!confirm('Delete this guest? Their episodes are kept.'))return;db.guests=db.guests.filter(g=>g.id!==d.id);db.items.forEach(i=>i.guests=(i.guests||[]).filter(x=>x!==d.id));save();history.back()},
+  editGoals:()=>{const G=db.goals;sheet('Goals',`<form data-form="goals"><div class="row2"><label>Subscriber goal<input name="subs" type="number" min="1" value="${G.subs}"></label><label>By date (optional)<input name="subsDate" type="date" value="${G.subsDate||''}"></label></div><div class="row2"><label>Watch-hours goal (12 months)<input name="hours" type="number" min="1" value="${G.hours}"></label><label>Uploads per week target<input name="perWeek" type="number" min="1" value="${G.perWeek||2}"></label></div><button class="btn full">Save goals</button></form>`)},
+  newSnap:()=>sheet('Log channel stats',snapForm({date:today()})),editSnap:d=>sheet('Edit entry',snapForm(db.snaps.find(s=>s.id===d.id))),
+  delSnap:d=>{db.snaps=db.snaps.filter(s=>s.id!==d.id);save();closeSheet()},
+  planIdea:d=>{const x=db.ideas.find(i=>i.id===d.id);sheet('Plan idea',itemForm({type:x.type||'video',status:'planned',title:x.text,ideaId:x.id}))},
+  delIdea:d=>{db.ideas=db.ideas.filter(i=>i.id!==d.id);save();render(true)},
+  sync:(d,b)=>sync(b),importUploads:(d,b)=>importUploads(b),
+  exportAll:()=>{db.lastBackup=Date.now();save();download('channelpad-backup-'+today()+'.json',JSON.stringify(db),'application/json');render(true)},
+  importAll:()=>$('#fileIn').click(),csv,demo,
+  clearDemo:()=>{const keep=x=>!x.demo;db.items=db.items.filter(keep);db.guests=db.guests.filter(keep);db.ideas=db.ideas.filter(keep);db.snaps=db.snaps.filter(keep);if(db.channel.name==='Health Talk with Dr. Demo')db.channel.name='My channel';save();render();toast('Demo data removed')},
+  wipe:()=>{if(confirm('Delete ALL data on this phone? Export a backup first if unsure.')&&confirm('Really delete everything?')){db=blank();save();goTab('home')}}
+};
+function snapForm(s){return `<form data-form="snap" data-id="${s.id||''}"><p class="small muted">From YouTube Studio → Analytics (Overview, period "Last 365 days" for watch hours).</p><label>Date<input type="date" name="date" required value="${s.date}"></label><div class="row2"><label>Subscribers<input name="subs" type="number" min="0" required value="${esc(s.subs)}"></label><label>Total channel views<input name="views" type="number" min="0" value="${esc(s.views)}"></label></div><label>Watch hours (last 365 days)<input name="hours" type="number" min="0" step="any" value="${esc(s.hours)}"></label><button class="btn full">Save</button>${s.id?`<button type="button" class="btn danger full" style="margin-top:8px" data-act="delSnap" data-id="${s.id}">Delete entry</button>`:''}</form>`}
+const FORMS={
+  item:(fd,f)=>{const id=f.dataset.id;let i=id?item(id):null;const isNew=!i;if(!i)i={id:uid(),created:Date.now(),check:{},hist:[]};
+    const ng=(fd.get('newGuests')||'').split(',').map(s=>s.trim()).filter(Boolean).map(n=>{let g=db.guests.find(x=>x.name.toLowerCase()===n.toLowerCase());if(!g){g={id:uid(),name:n,topic:'',contact:'',link:'',notes:'',invite:'invited'};db.guests.push(g)}return g.id});
+    const old=i.status;
+    Object.assign(i,{type:fd.get('type'),status:fd.get('status'),title:fd.get('title').trim(),topic:fd.get('topic').trim(),guests:[...new Set([...fd.getAll('g'),...ng])],recordDate:fd.get('recordDate'),publishDate:fd.get('publishDate'),duration:fd.get('duration'),notes:fd.get('notes')});
+    const url=fd.get('url').trim();i.videoId=url?parseVid(url):'';if(url&&!i.videoId)toast("Couldn't read a video ID from that link");
+    statusSide(i,old);if(isNew)db.items.push(i);if(fd.get('ideaId'))db.ideas=db.ideas.filter(x=>x.id!==fd.get('ideaId'));save();closeSheet();toast(isNew?'Saved – find it in Content'+(i.type==='podcast'?' and Podcasts':''):'Saved')},
+  stats:(fd,f)=>{const i=item(f.dataset.id);SF.forEach(([k,,t])=>{const v=fd.get(k).trim();i[k]=t==='number'&&v!==''?+v:v});i.statsDate=today();addHist(i);save();closeSheet()},
+  guest:(fd,f)=>{const id=f.dataset.id;let g=id?guest(id):{id:uid()};['name','topic','contact','link','invite','notes'].forEach(k=>g[k]=(fd.get(k)||'').trim());if(!id)db.guests.push(g);save();closeSheet()},
+  goals:fd=>{const G=db.goals;G.subs=+fd.get('subs')||1000;G.subsDate=fd.get('subsDate');G.hours=+fd.get('hours')||4000;G.perWeek=+fd.get('perWeek')||1;save();closeSheet()},
+  snap:(fd,f)=>{const o={date:fd.get('date'),subs:+fd.get('subs')||0,views:fd.get('views')===''?'':+fd.get('views'),hours:fd.get('hours')===''?'':+fd.get('hours')};const id=f.dataset.id;
+    if(id)Object.assign(db.snaps.find(s=>s.id===id),o);else upsertSnap(o);save();closeSheet()},
+  idea:(fd,f)=>{db.ideas.unshift({id:uid(),text:fd.get('text').trim(),type:fd.get('type'),created:Date.now()});save();render(true)},
+  channel:fd=>{db.channel.name=fd.get('name').trim()||'My channel';save();toast('Saved');render(true)},
+  api:fd=>{db.api.key=fd.get('key').trim();db.api.channel=fd.get('channel').trim();save();toast('Sync settings saved');render(true)}
+};
+function statusSide(i,old){const idx=ST.indexOf(i.status),T=today();
+  if(i.status==='published'&&!i.publishDate)i.publishDate=T;
+  if(idx>=2&&ST.indexOf(old)<2&&!i.recordDate&&i.type!=='short')i.recordDate=T;
+  if(idx>=2)(i.guests||[]).forEach(id=>{const g=guest(id);if(g&&g.invite!=='done')g.invite='done'})}
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act]');if(!t||t.disabled)return;const f=ACT[t.dataset.act];if(f){if(t.tagName==='BUTTON')e.preventDefault();f(t.dataset,t,e)}});
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
+document.addEventListener('submit',e=>{const f=e.target,h=FORMS[f.dataset.form];if(h){e.preventDefault();h(new FormData(f),f)}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+  if(d.chg==='status'){const i=item(d.id),old=i.status;i.status=t.value;statusSide(i,old);save();render(true);toast('Moved to '+STL[t.value])}
+  else if(d.chg==='chk'){const i=item(d.id);i.check=i.check||{};i.check[d.k]=t.checked;save();render(true)}
+  else if(d.chg==='invite'){guest(d.id).invite=t.value;save();render(true)}
+  else if(d.chg==='cf'){ui.cf[d.k]=t.value;drawList()}});
+document.addEventListener('input',e=>{const d=e.target.dataset;if(d.inp==='q'){ui.cf.q=e.target.value;drawList()}else if(d.inp==='tcount'){const n=e.target.value.length,s=$('#tcount');s.textContent=`${n}/100 · ${n<=60?'good length':'over 60 – may be cut off on phones'}`;s.className='small '+(n<=60?'check-ok':'check-bad')}else if(d.inp==='tcheck')titleCheck()});
+$('#fileIn').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.items))throw 0;
+  if(confirm(`Backup has ${d.items.length} item(s) and ${(d.guests||[]).length} guest(s). REPLACE all current data with it?`)){db=Object.assign(blank(),d);save();goTab('home');toast('Backup restored')}}catch(err){toast('Not a valid ChannelPad backup file')}});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+render();
+</script>
+</body>
+</html>
